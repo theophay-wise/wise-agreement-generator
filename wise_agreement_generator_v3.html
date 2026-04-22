@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wise Influencer Agreement Generator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;min-height:100vh}
+.page-header{text-align:center;padding:28px 16px 0}
+.brand{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#1d9e75;margin-bottom:4px}
+.page-header h1{font-size:22px;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.page-header p{font-size:13px;color:#888;margin-bottom:20px}
+.wrap{display:flex;border:1px solid #ddd;border-radius:12px;overflow:hidden;min-height:600px;background:#fff;margin:0 auto 32px;max-width:1040px;width:calc(100% - 32px);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.sidebar{width:190px;flex-shrink:0;background:#fafaf8;border-right:1px solid #eee;padding:16px 0}
+.sidebar-head{padding:10px 16px 14px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#aaa;border-bottom:1px solid #eee;margin-bottom:6px}
+.stab{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:12px;color:#888;border:none;background:transparent;width:100%;text-align:left;border-left:2px solid transparent;cursor:pointer;transition:all .15s;line-height:1.3}
+.stab:hover{color:#333;background:#f0f0ed}
+.stab.on{color:#1a1a1a;border-left-color:#1d9e75;background:#fff;font-weight:500}
+.dot{width:16px;height:16px;border-radius:50%;border:1px solid #ddd;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#bbb;background:#fff;min-width:16px}
+.dot.ok{background:#1d9e75;border-color:#1d9e75;color:#fff}
+.main{flex:1;padding:28px 32px;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.prog{height:3px;background:#eee;border-radius:3px;margin-bottom:20px;overflow:hidden}
+.progfill{height:100%;background:#1d9e75;transition:width .3s}
+.slabel{font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px}
+.stitle{font-size:20px;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.sdesc{font-size:12px;color:#999;margin-bottom:20px;line-height:1.5}
+.field{margin-bottom:14px}
+.field label{display:flex;align-items:center;gap:6px;font-size:10px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:500}
+.req-badge{color:#b07800;font-size:9px;background:#fff8e6;border:1px solid #f0d080;border-radius:3px;padding:1px 4px;text-transform:none;letter-spacing:0;font-weight:600}
+.field input,.field textarea{width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;background:#fafaf8;color:#1a1a1a;font-size:13px;font-family:inherit;outline:none;transition:border .15s,box-shadow .15s}
+.field textarea{resize:vertical;min-height:80px;line-height:1.5}
+.field input:focus,.field textarea:focus{border-color:#1d9e75;box-shadow:0 0 0 3px rgba(29,158,117,.1);background:#fff}
+.field .hint{font-size:11px;color:#bbb;margin-top:4px;line-height:1.4}
+.nav{display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid #eee;align-items:center}
+.btn{padding:9px 20px;border-radius:6px;font-size:13px;cursor:pointer;border:1px solid #ddd;background:#fff;color:#555;font-family:inherit;transition:all .15s}
+.btn:hover{background:#f5f5f5;border-color:#ccc}
+.btn.primary{background:#1d9e75;border-color:#1d9e75;color:#fff;font-weight:500}
+.btn.primary:hover{background:#18896a}
+.btn.primary:disabled{background:#e0e0e0;border-color:#e0e0e0;color:#aaa;cursor:not-allowed}
+.btn.ghost{color:#1d9e75;border-color:#1d9e75;background:transparent;margin-left:auto}
+.btn.ghost:hover{background:#f0faf7}
+
+/* Agreement preview styles — verbatim legal formatting */
+.preview-outer{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.preview{background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:10.5px;line-height:1.7;color:#1a1a1a;padding:32px 40px;overflow-y:auto;flex:1}
+.preview h1{font-size:13px;font-weight:700;text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px}
+/* Numbered sections */
+.preview .s1{margin:0 0 0 0}
+.preview .s1-title{font-weight:700;text-transform:uppercase;margin:18px 0 6px}
+.preview .numbered{margin:0;padding:0;list-style:none}
+.preview .n1{display:flex;gap:8px;margin-bottom:6px;padding-left:0}
+.preview .n1 .num{min-width:28px;flex-shrink:0;font-weight:400}
+.preview .n2{display:flex;gap:8px;margin-bottom:5px;padding-left:28px}
+.preview .n2 .num{min-width:24px;flex-shrink:0}
+.preview .n3{display:flex;gap:8px;margin-bottom:4px;padding-left:52px}
+.preview .n3 .num{min-width:20px;flex-shrink:0}
+.preview .n4{display:flex;gap:8px;margin-bottom:4px;padding-left:72px}
+.preview .n4 .num{min-width:20px;flex-shrink:0}
+.preview p{margin-bottom:8px;text-align:justify}
+.preview .whereas{margin-bottom:8px}
+.preview table{width:100%;border-collapse:collapse;margin:12px 0;font-size:9.5px}
+.preview th{background:#f0f0f0;font-weight:700;padding:6px 8px;border:1px solid #ccc;text-align:left;vertical-align:top}
+.preview td{padding:6px 8px;border:1px solid #ddd;vertical-align:top}
+.preview td.lc{font-weight:700;width:16%;white-space:nowrap}
+.preview .sched-title{font-weight:700;font-size:11px;text-decoration:underline;margin:20px 0 8px}
+.preview ul{margin:4px 0 6px 20px}
+.preview ul li{margin-bottom:3px}
+.preview .sline{border-bottom:1px solid #1a1a1a;width:140px;display:inline-block;height:18px;margin-bottom:6px}
+.preview a{color:#1a1a1a}
+.copy-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fafaf8;border-top:1px solid #eee;font-size:12px;color:#888;gap:8px;flex-wrap:wrap}
+.copy-bar .actions{display:flex;gap:8px}
+@media print{
+  .page-header,.sidebar,.nav,.copy-bar,.main{display:none!important}
+  .wrap{border:none;box-shadow:none;border-radius:0;max-width:100%;margin:0;height:auto!important;overflow:visible!important;display:block!important}
+  #preview-view{display:block!important;height:auto!important;overflow:visible!important}
+  #preview-content{height:auto!important;overflow:visible!important;max-height:none!important;padding:0;font-size:11pt}
+  .preview{height:auto!important;overflow:visible!important;max-height:none!important;padding:0;font-size:11pt}
+  body{background:white;height:auto!important;overflow:visible!important}
+  html{height:auto!important;overflow:visible!important}
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="brand">Wise</div>
+  <h1>Influencer Agreement Generator</h1>
+  <p>Complete all required fields to generate a ready-to-send agreement with exact legal text</p>
+</div>
+
+<div class="wrap" id="root">
+  <div class="sidebar">
+    <div class="sidebar-head">Sections</div>
+    <div id="sb"></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0">
+    <div id="form-view" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div class="main" id="main"></div>
+    </div>
+    <div id="preview-view" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+      <div class="preview" id="preview-content"></div>
+      <div class="copy-bar">
+        <span id="copy-hint">Generate → Print / Save as PDF → open PDF in Google Drive → right-click → Open with Google Docs</span>
+        <div class="actions">
+          <button class="btn primary" onclick="window.print()">Print / Save as PDF</button>
+          <button class="btn" onclick="copyText()">Copy text</button>
+          <button class="btn" onclick="showForm()">← Edit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const sections = [
+  {
+    title:"Parties",
+    desc:"Influencer identity details — these appear in the opening clause of the agreement.",
+    fields:[
+      {key:"effectiveDate",label:"Effective date",ph:"e.g. 11 April 2026",req:true},
+      {key:"contractorType",label:"Contracting party type",type:"toggle",req:true,
+        options:["Individual (Influencer)","Business / Company"],def:"Individual (Influencer)"},
+      {key:"influencerName",label:"Influencer / company full legal name",ph:"e.g. Marcus Tan Wei Jie or Khonslay Pte. Ltd.",req:true},
+      {key:"influencerAddress",label:"Influencer / company address",ph:"e.g. 12 Lorong Chuan, #08-22, Singapore 556741",req:true},
+      {key:"influencerEmail",label:"Influencer / company email",ph:"e.g. marcus@gmail.com",req:true},
+    ]
+  },
+  {
+    title:"Channels",
+    desc:"Select channels and enter URLs. The sidebar ticks once at least one channel is selected.",
+    fields:[
+      {key:"channelType",label:"Primary channel(s) — select all that apply",type:"channelSelect",req:true,
+        options:["YouTube","Instagram","TikTok","RedNote","Reddit"]},
+      {key:"ytChannel",label:"YouTube channel URL",ph:"e.g. https://www.youtube.com/@handle"},
+      {key:"igHandle",label:"Instagram URL",ph:"e.g. https://www.instagram.com/handle"},
+      {key:"tiktokHandle",label:"TikTok URL",ph:"e.g. https://www.tiktok.com/@handle"},
+      {key:"otherChannel",label:"Other channel (if applicable)",ph:"e.g. Podcast or blog URL"},
+    ]
+  },
+  {
+    title:"Deliverables",
+    desc:"Select all content types for this campaign. Only the selected formats will appear in Schedule 1.",
+    fields:[
+      {key:"contentTypes",label:"Content type(s) — select and set quantity",type:"multiselect",req:true,
+        options:["Dedicated Sponsored Content (YouTube)","Interactive Integration (YouTube)","Ad Spot Integration (YouTube)","Dedicated Short Form Reel (Instagram / TikTok)","Integrated Short-Form Reel (Instagram / TikTok)","Dedicated Story Set (Instagram)"]},
+    ]
+  },
+  {
+    title:"Timeline & Exclusivity",
+    desc:"Posting deadline and exclusivity terms — yellow fields in Schedule 1.",
+    fields:[
+      {key:"deadline",label:"Content posting deadline",ph:"e.g. 15 May 2026",req:true},
+      {key:"exclusivityType",label:"Exclusivity",type:"toggle",req:true,
+        options:["Non-exclusive","Exclusive"],def:"Exclusive"},
+
+      {key:"exclusivityMonths",label:"Period after termination (months)",type:"toggle",
+        options:["0","1","2","3","4","5","6"],def:"3",
+        hint:"Months after the final deliverable is published. 0 = no post-term exclusivity."},
+      {key:"competitors",label:"Competing brands",ph:"e.g. YouTrip, Revolut, GrabPay, PayPal",def:"YouTrip, Revolut, GrabPay, PayPal",hint:"Inserted as 'including but not limited to' in the exclusivity clause."},
+
+    ]
+  },
+  {
+    title:"IP & Usage Rights",
+    desc:"Controls clause 4.3 of the agreement — whether Wise gets usage rights to the Deliverables.",
+    fields:[
+      {key:"usageRights",label:"Grant Wise usage rights to deliverables?",type:"toggle",req:true,
+        options:["Yes — Wise may use, edit, republish content","No — influencer retains all rights"],
+        hint:"If Yes, clause 4.3 includes the full usage rights grant. If No, the grant is removed and influencer retains all rights."},
+    ]
+  },
+  {
+    title:"Fees & Payment",
+    desc:"All yellow-highlighted fields in the Payment of Fees row of Schedule 1.",
+    fields:[
+      {key:"feeCurrencySymbol",label:"Fee currency symbol",ph:"e.g. SG$, £, $",def:"SG$",req:true},
+      {key:"feeAmount",label:"Fixed fee amount",ph:"e.g. 1,500",req:true},
+      {key:"referralProgram",label:"Referral program name",ph:"e.g. 1 for £10",def:"1 for £10"},
+      {key:"referralFee",label:"Referral fee per qualified referral",ph:"e.g. £10",def:"£10"},
+      {key:"qualifyingTxAmount",label:"Qualifying transaction amount",ph:"e.g. £200",def:"£200"},
+      {key:"paymentEntity",label:"Payment entity (Wise subsidiary)",type:"entitySelect",req:false,
+        hint:"Select the Wise entity that will process payment. Address auto-fills."},
+    ]
+  },
+  {
+    title:"Wise Signatory",
+    desc:"Wise representative who signs the agreement.",
+    fields:[
+      {key:"wiseName",label:"Wise signatory name",ph:"e.g. Ian Drayner",def:"Ian Drayner",req:true},
+      {key:"wiseTitle",label:"Wise signatory title",ph:"e.g. Partnerships and Referrals Lead",def:"Partnerships and Referrals Lead",req:true},
+      {key:"signDate",label:"Sign date",ph:"e.g. 11 April 2026"},
+    ]
+  },
+];
+
+// Pre-fill compliance notes
+// ── Wise entities ──
+const WISE_ENTITIES = [
+  {label:"Wise Payments Limited (England & Wales)", name:"Wise Payments Limited", address:"1st Floor Worship Square, 65 Clifton Street, London EC2A 4JE, United Kingdom"},
+  {label:"Wise Asia-Pacific Pte. Ltd. (Singapore)", name:"Wise Asia-Pacific Pte. Ltd.", address:"2 Tanjong Katong Road, #07-01, Paya Lebar Quarter, Tower 3, Singapore 437161"},
+  {label:"Wise Australia Pty Ltd", name:"Wise Australia Pty Ltd", address:"TMF Corporate Services (Aust) Pty Limited, Suite 1, Level 11, 66 Goulburn Street, Sydney, NSW 2000"},
+  {label:"Wise Europe SA (Belgium)", name:"Wise Europe SA", address:"Rue du Trône 100 bte 3, 1050 Bruxelles, Belgium"},
+  {label:"Wise US Inc (New York)", name:"Wise US Inc", address:"30 W 26th Street, New York, NY 10010"},
+  {label:"Wise Payments Canada Inc", name:"Wise Payments Canada Inc", address:"99 Bank Street, Suite 1420, Ottawa, ON K1P 1H4, Canada"},
+  {label:"Wise Payments Malaysia Sdn. Bhd.", name:"Wise Payments Malaysia Sdn. Bhd.", address:"Level 12, Tower B, Menara UOA Bangsar, 5, Jalan Bangsar Utama 1, Bangsar, 59000, Kuala Lumpur, Malaysia"},
+  {label:"Wise Payments Japan K.K. (Japan)", name:"Wise Payments Japan K.K.", address:"2-13-12 Nihonbashi, Chuo-ku, Tokyo, 103-0027, Japan"},
+  {label:"Wise Payments Hong Kong Limited", name:"Wise Payments Hong Kong Limited", address:"Unit 1922, 19F, China Building, 29 Queen's Road Central, Central, Hong Kong"},
+  {label:"Wise Payments India Private Limited", name:"Wise Payments India Private Limited", address:"B/105, The Capital, G-Block, Plot C-70, Bandra Kurla Complex, Bandra East, Mumbai, Maharashtra – 400051"},
+  {label:"Wise Payments Korea Limited", name:"Wise Payments Korea Limited", address:"83 Uisadang-daero, Yeouido-dong, Seoul, South Korea"},
+  {label:"Wise Payments (Thailand) Limited", name:"Wise Payments (Thailand) Limited", address:"546 Canvas Ploenchit Building, Private Office E9 & E10, 5th FL, Phloen Chit Rd, Lumphini, Pathum Wan, Bangkok 10330, Thailand"},
+  {label:"PT Wise Payments Indonesia", name:"PT Wise Payments Indonesia", address:"GOWORK, Plaza Indonesia Mall, LT. 5, JL. M.H. Thamrin Kav. 28-30, Jakarta Pusat, DKI Jakarta"},
+  {label:"Wise Payments Ltd. – New Zealand Branch", name:"Wise Payments Ltd.", address:"TMF Group, Level 11, 41 Shortland Street, Auckland, 1010, New Zealand"},
+  {label:"Wise Brasil Instituição de Pagamento Ltda.", name:"Wise Brasil Instituição de Pagamento Ltda.", address:"Rua Girassol, n. 555, 1 andar, Vila Madalena, CEP 05433-001, São Paulo, Brazil"},
+  {label:"Wise Chile SpA", name:"Wise Chile SpA", address:"Los Militares 5001, oficina 1101, Las Condes, Chile"},
+  {label:"Wise Pagos México S.A. de C.V.", name:"Wise Pagos México S.A. de C.V.", address:"Montecito 38, piso 37 oficina 30, Colonia Narvarte, WTC Mexico, Ciudad de México, C.P. 03810"},
+  {label:"Wise Nuqud Ltd (UAE)", name:"Wise Nuqud Ltd", address:"5-141, level 15, Al Khatem Tower, ADGM Square, Al Maryah Island, Abu Dhabi, UAE"},
+  {label:"Wise Switzerland AG", name:"Wise Switzerland AG", address:"Talacker 41, 8001 Zurich, Switzerland"},
+  {label:"Wise Payments Philippines Inc. (Wise Pilipinas Inc.)", name:"Wise Pilipinas Inc.", address:"Wework 30th Floor Yuchengco Tower, RCBC Plaza, 6819 Ayala Ave., Bel-Air, Makati City 1226"},
+];
+
+function getEntityByLabel(label) { return WISE_ENTITIES.find(e => e.label === label); }
+
+// ── Auto-compliance based on selected content types ──
+function buildComplianceNotes(contentTypes, channelTypes) {
+  const chArr = Array.isArray(channelTypes) ? channelTypes : [];
+  const hasYT = chArr.includes("YouTube");
+  const hasIG = chArr.includes("Instagram");
+  const hasTT = chArr.includes("TikTok");
+  const parts = [];
+  if(hasYT) parts.push("YouTube: Use the paid partnership feature (this appears above the video's title, ensuring that your audience knows it's a sponsored post). Instructions on how to do this can be found here: https://www.youtube.com/watch?v=AFzIwSJ6cdQ. Alternatively, include a clear statement in the description e.g. this video is sponsored by Wise — please place this at the start of the description.");
+  if(hasIG) parts.push("Instagram: Use the paid partnership tag to ensure transparency when posting sponsored content to your feed. Instructions on how to do this can be found here: https://help.instagram.com/1123581461537025. You can also indicate sponsorship in the caption by including 'AD' at the start of your caption or across Instagram stories too.");
+  if(hasTT) parts.push("TikTok: Use the paid partnership label and indicate sponsorship in the caption by including 'AD' at the start of your caption. Instructions on how to turn the 'paid partnership' toggle on can be found here: https://support.tiktok.com/en/business-and-creator/creator-and-business-accounts/promoting-a-brand-product-or-service");
+  return parts.join("\n\n");
+}
+
+const v = {};
+sections.forEach(s => s.fields.forEach(f => {
+  if(f.type === 'multiselect') v[f.key] = [];
+  else if(f.type === 'channelSelect') v[f.key] = [];
+  else v[f.key] = f.def || "";
+}));
+// defaults for toggle fields
+if(!v.contractorType) v.contractorType = "Individual (Influencer)";
+if(!v.exclusivityType) v.exclusivityType = "Exclusive";
+if(!v.exclusivityMonths) v.exclusivityMonths = "3";
+if(!Array.isArray(v.channelType)) v.channelType = [];
+// usageRights intentionally starts blank — user must select
+let cur = 0;
+
+function allReq() { return sections.flatMap(s => s.fields).filter(f => f.req); }
+function fieldFilled(f) {
+  if(f.type === 'multiselect') return Array.isArray(v[f.key]) && v[f.key].length > 0;
+  if(f.type === 'channelSelect') return Array.isArray(v[f.key]) && v[f.key].length > 0;
+  if(f.type === 'toggle') return !!(v[f.key] && v[f.key].trim() !== "");
+  if(f.type === 'entitySelect') return !!(v[f.key] && v[f.key].trim() !== "");
+  return (v[f.key]||"").trim() !== "";
+}
+
+function ctLabel(types) {
+  if(!Array.isArray(types) || types.length === 0) return "";
+  return types.map(x => x.qty + " x " + x.type).join(", ");
+}
+function filled() { return allReq().filter(f => fieldFilled(f)).length; }
+function totalReq() { return allReq().length; }
+function secDone(i) { const rf = sections[i].fields.filter(f => f.req); return rf.length === 0 || rf.every(f => fieldFilled(f)); }
+function pct() { return Math.round(filled()/totalReq()*100); }
+
+function toggleChannel(key, val) {
+  if(!Array.isArray(v[key])) v[key] = [];
+  if(v[key].includes(val)) v[key] = v[key].filter(x => x !== val);
+  else v[key].push(val);
+  renderSB(); updateProg(); renderMain();
+}
+
+function toggleMS(key, val, checked) {
+  if(!Array.isArray(v[key])) v[key] = [];
+  if(checked) {
+    if(!v[key].find(x => x.type === val)) v[key].push({type:val, qty:1});
+  } else {
+    v[key] = v[key].filter(x => x.type !== val);
+  }
+  renderSB(); updateProg(); renderMain();
+}
+
+function changeQty(key, val, delta) {
+  if(!Array.isArray(v[key])) return;
+  const entry = v[key].find(x => x.type === val);
+  if(entry) { entry.qty = Math.max(1, (entry.qty||1) + delta); }
+  renderMain();
+}
+
+function renderSB() {
+  document.getElementById("sb").innerHTML = sections.map((s,i) => `
+    <button class="stab${i===cur?" on":""}" onclick="goSec(${i})">
+      <div class="dot${secDone(i)?" ok":""}">${secDone(i)?"✓":i+1}</div>
+      <span>${s.title}</span>
+    </button>`).join("");
+}
+
+function renderMain() {
+  const s = sections[cur];
+  const isLast = cur === sections.length-1;
+  const html = s.fields.map(f => {
+    const badge = f.req ? `<span class="req-badge">required</span>` : "";
+    const hint = f.hint ? `<div class="hint">${f.hint}</div>` : "";
+    if (f.type === "channelSelect") {
+      const hint = f.hint ? `<div class="hint" style="margin-top:6px">${f.hint}</div>` : "";
+      const selected = Array.isArray(v[f.key]) ? v[f.key] : [];
+      const opts = f.options.map(o => {
+        const on = selected.includes(o);
+        return `<button onclick="toggleChannel('${f.key}','${o}')" style="padding:8px 14px;border:1px solid ${on?"#1d9e75":"#e0e0e0"};border-radius:6px;margin-right:6px;margin-bottom:6px;background:${on?"#1d9e75":"#fafaf8"};color:${on?"#fff":"#555"};font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">${o}</button>`;
+      }).join("");
+      return `<div class="field"><label>${f.label} ${badge}</label><div style="display:flex;flex-wrap:wrap;margin-top:2px">${opts}</div>${hint}</div>`;
+    }
+    if (f.type === "entitySelect") {
+      const hint = f.hint ? `<div class="hint" style="margin-top:6px">${f.hint}</div>` : "";
+      const selectedEntity = getEntityByLabel(v[f.key]);
+      const opts = WISE_ENTITIES.map(e =>
+        `<option value="${e.label}" ${v[f.key]===e.label?"selected":""}>${e.label}</option>`
+      ).join("");
+      const addrPreview = selectedEntity
+        ? `<div style="margin-top:8px;padding:8px 10px;background:#f0faf7;border:1px solid #1d9e75;border-radius:6px;font-size:12px;color:#555">${selectedEntity.address}</div>`
+        : `<div style="margin-top:8px;padding:8px 10px;background:#fafaf8;border:1px solid #e0e0e0;border-radius:6px;font-size:12px;color:#bbb">Select an entity to see its address</div>`;
+      return `<div class="field"><label>${f.label} ${badge}</label>
+        <select onchange="v['${f.key}']=this.value;renderMain()" style="width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;background:#fafaf8;color:#1a1a1a;font-size:13px;font-family:inherit;outline:none">
+          <option value="">— Select entity —</option>${opts}
+        </select>
+        ${addrPreview}${hint}</div>`;
+    }
+    if (f.type === "toggle") {
+      const opts = f.options.map(o => {
+        const selected = v[f.key] === o;
+        return `<button onclick="v['${f.key}']='${o.replace(/'/g,"\\'")}';renderSB();updateProg();renderMain()" style="padding:8px 14px;border:1px solid ${selected?"#1d9e75":"#e0e0e0"};border-radius:6px;margin-right:6px;margin-bottom:6px;background:${selected?"#1d9e75":"#fafaf8"};color:${selected?"#fff":"#555"};font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">${o}</button>`;
+      }).join("");
+      const hint = f.hint ? `<div class="hint" style="margin-top:6px">${f.hint}</div>` : "";
+      return `<div class="field"><label>${f.label} ${badge}</label><div style="display:flex;flex-wrap:wrap;margin-top:2px">${opts}</div>${hint}</div>`;
+    }
+    if (f.type === "multiselect") {
+      const opts = f.options.map(o => {
+        const sel = v[f.key]||[];
+        const entry = sel.find(x => x.type === o);
+        const checked = !!entry;
+        const qty = entry ? entry.qty : 1;
+        const id = "ms_"+f.key+"_"+o.replace(/\W+/g,"_");
+        return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid ${checked?"#1d9e75":"#e0e0e0"};border-radius:6px;margin-bottom:6px;background:${checked?"#f0faf7":"#fafaf8"}">
+          <input type="checkbox" id="${id}" ${checked?"checked":""} onchange="toggleMS('${f.key}','${o}',this.checked)" style="width:14px;height:14px;accent-color:#1d9e75;flex-shrink:0;cursor:pointer"/>
+          <span style="flex:1;font-size:13px;color:#1a1a1a;cursor:pointer" onclick="document.getElementById('${id}').click()">${o}</span>
+          ${checked ? `<div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+            <button onclick="changeQty('${f.key}','${o}',-1)" style="width:22px;height:22px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-size:14px;line-height:1;padding:0">-</button>
+            <span style="min-width:20px;text-align:center;font-size:13px;font-weight:500">${qty}</span>
+            <button onclick="changeQty('${f.key}','${o}',1)" style="width:22px;height:22px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-size:14px;line-height:1;padding:0">+</button>
+          </div>` : `<span style="font-size:11px;color:#bbb">select to set qty</span>`}
+        </div>`;
+      }).join("");
+      return `<div class="field"><label>${f.label} ${badge}</label>${opts}${hint}</div>`;
+    }
+    const val = (v[f.key]||"").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+    if (f.type === "textarea") {
+      return `<div class="field"><label>${f.label} ${badge}</label><textarea id="f_${f.key}" placeholder="${f.ph}" oninput="v['${f.key}']=this.value;renderSB();updateProg()">${(v[f.key]||"").replace(/</g,"&lt;")}</textarea>${hint}</div>`;
+    }
+    return `<div class="field"><label>${f.label} ${badge}</label><input type="text" id="f_${f.key}" value="${val}" placeholder="${f.ph}" oninput="v['${f.key}']=this.value;renderSB();updateProg()"/>${hint}</div>`;
+  }).join("");
+
+  const canPreview = filled() >= totalReq();
+  document.getElementById("main").innerHTML = `
+    <div class="prog"><div class="progfill" style="width:${pct()}%"></div></div>
+    <div class="slabel">Step ${cur+1} of ${sections.length} &nbsp;·&nbsp; ${filled()}/${totalReq()} required fields done</div>
+    <div class="stitle">${s.title}</div>
+    <div class="sdesc">${s.desc}</div>
+    ${html}
+    <div class="nav">
+      ${cur>0?`<button class="btn" onclick="goSec(${cur-1})">← Back</button>`:""}
+      ${isLast
+        ?`<button class="btn primary" id="genbtn" onclick="showPreview()" ${!canPreview?"disabled":""}>Generate agreement →</button>`
+        :`<button class="btn primary" onclick="goSec(${cur+1})">Next →</button>`}
+      ${canPreview&&!isLast?`<button class="btn ghost" onclick="showPreview()">Preview →</button>`:""}
+    </div>`;
+}
+
+function updateProg() {
+  const f = document.querySelector(".progfill");
+  if(f) f.style.width = pct()+"%";
+  const gb = document.getElementById("genbtn");
+  if(gb) gb.disabled = filled()<totalReq();
+}
+
+function goSec(i){cur=i;renderSB();renderMain();}
+function showForm(){document.getElementById("form-view").style.display="flex";document.getElementById("preview-view").style.display="none";}
+function showPreview(){
+  document.getElementById("form-view").style.display="none";
+  const pv=document.getElementById("preview-view");
+  pv.style.display="flex";pv.style.flexDirection="column";
+  document.getElementById("preview-content").innerHTML=buildAgreement();
+}
+
+function copyText(){
+  const el=document.getElementById("preview-content");
+  const text=el.innerText||el.textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>{
+      document.getElementById("copy-hint").textContent="Copied to clipboard!";
+      setTimeout(()=>{document.getElementById("copy-hint").textContent="Generate → Print / Save as PDF → open PDF in Google Drive → right-click → Open with Google Docs"},2500);
+    });
+  } else {
+    const r=document.createRange();r.selectNode(el);
+    window.getSelection().removeAllRanges();window.getSelection().addRange(r);
+    document.execCommand("copy");window.getSelection().removeAllRanges();
+    document.getElementById("copy-hint").textContent="Copied!";
+    setTimeout(()=>{document.getElementById("copy-hint").textContent="Agreement ready"},2500);
+  }
+}
+
+function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function nl2li(s){return esc(s).split("\n").filter(l=>l.trim()).map(l=>`<li>${l.trim()}</li>`).join("")}
+
+function n1(num,content){return`<div class="n1"><span class="num">${num}</span><div>${content}</div></div>`}
+function n2(num,content){return`<div class="n2"><span class="num">${num}</span><div>${content}</div></div>`}
+function n3(num,content){return`<div class="n3"><span class="num">${num}</span><div>${content}</div></div>`}
+function n4(num,content){return`<div class="n4"><span class="num">${num}</span><div>${content}</div></div>`}
+
+function buildAgreement(){
+  const d = v;
+  const fee = `${esc(d.feeCurrencySymbol)}${esc(d.feeAmount)}`;
+  const hasRef = d.referralProgram && d.referralFee && d.qualifyingTxAmount;
+  const selectedEntity = getEntityByLabel(d.paymentEntity);
+  const hasPE = !!selectedEntity;
+  const peAddr = selectedEntity ? selectedEntity.address : "";
+  const peName = selectedEntity ? selectedEntity.name : "";
+
+  // Auto-build compliance notes from selected content types
+  const autoCompliance = buildComplianceNotes(d.contentTypes, Array.isArray(d.channelType) ? d.channelType : []);
+  const complianceParas = autoCompliance.split("\n\n").filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("");
+
+  const chTypes = Array.isArray(d.channelType) ? d.channelType : (d.channelType ? [d.channelType] : []);
+  const channelLabel = chTypes.join(", ");
+  const hasIG = chTypes.includes("Instagram");
+  const hasTikTok = chTypes.includes("TikTok");
+  const shortFormPlatforms = [hasIG ? "Instagram" : "", hasTikTok ? "TikTok" : ""].filter(Boolean).join(" and ");
+  const shortFormToggle = [hasIG ? "Instagram" : "", hasTikTok ? "TikTok" : ""].filter(Boolean).join(" or ");
+  const shortFormTag = hasIG && hasTikTok ? "@wiseaccount, @wiseaccount.my, @wiseaccount.sg or other local Wise account should be tagged in the content (Instagram)" : hasIG ? "@wiseaccount, @wiseaccount.my, @wiseaccount.sg or other local Wise account should be tagged in the content" : "";
+  const shortFormBioNote = hasIG ? "The link must be on the bio or link tree for the minimum period of 4 weeks (Instagram)" : "";
+  const referralPlatformLabel = [hasIG ? "Instagram" : "", hasTikTok ? "TikTok" : ""].filter(Boolean).join(" &amp; ");
+  const channels = [
+    chTypes.includes("YouTube") && d.ytChannel ? `<strong>YouTube:</strong> ${esc(d.ytChannel)}` : "",
+    chTypes.includes("Instagram") && d.igHandle ? `<strong>Instagram:</strong> ${esc(d.igHandle)}` : "",
+    chTypes.includes("TikTok") && d.tiktokHandle ? `<strong>TikTok:</strong> ${esc(d.tiktokHandle)}` : "",
+    d.otherChannel ? `<strong>Other:</strong> ${esc(d.otherChannel)}` : "",
+  ].filter(Boolean).join("<br/>");
+
+
+  const ct = Array.isArray(d.contentTypes) ? d.contentTypes : [];
+  const hasDedicated = ct.some(x => x.type && x.type.includes("Dedicated Sponsored"));
+  const hasInteractive = ct.some(x => x.type && x.type.includes("Interactive"));
+  const hasAdSpot = ct.some(x => x.type && x.type.includes("Ad Spot"));
+  const hasShortForm = ct.some(x => x.type && x.type.includes("Dedicated Short Form"));
+  const hasIntegratedReel = ct.some(x => x.type && x.type.includes("Integrated Short-Form"));
+  const hasStorySet = ct.some(x => x.type && x.type.includes("Story Set"));
+  // Replace "(Instagram / TikTok)" in type names with actual selected channels
+  function resolveTypeName(typeName) {
+    if(typeName.includes("Instagram / TikTok")) {
+      const parts = [hasIG ? "Instagram" : "", hasTikTok ? "TikTok" : ""].filter(Boolean);
+      const resolved = parts.length > 0 ? parts.join(" / ") : "Instagram / TikTok";
+      return typeName.replace("Instagram / TikTok", resolved);
+    }
+    return typeName;
+  }
+  const ctSummary = ct.length > 0 ? ct.map(x => x.qty + " x " + resolveTypeName(x.type)).join(", ") : "";
+  const autoDeliverableSummary = ctSummary;
+
+  return `
+<h1>WISE INFLUENCER AGREEMENT</h1>
+
+<p>This Influencer Agreement (the "<strong>Agreement</strong>"), effective from <strong>${esc(d.effectiveDate)}</strong> (the "<strong>Effective Date</strong>"), is made and entered into by and between:</p>
+
+<div class="n1"><span class="num">(1)</span><div><strong>Wise Payments Limited</strong>, a company incorporated and registered in England and Wales with company number 07209813 whose registered office is a Worship Square, 65 Clifton St, London, EC2A 4JE, United Kingdom ("<strong>Wise</strong>"); and</div></div>
+<div class="n1"><span class="num">(2)</span><div><strong>${esc(d.influencerName)}</strong>, ${d.contractorType && d.contractorType.includes("Business") ? "a company" : "an individual"} whose address is at <strong>${esc(d.influencerAddress)}</strong> (the "<strong>Influencer</strong>"),</div></div>
+
+<p>and Wise and the Influencer are together referred to as the "<strong>Parties</strong>" and each individually, a "<strong>Party</strong>".</p>
+
+<p class="whereas"><strong>WHEREAS</strong>, the Influencer is a recognised social media personality with a substantial number of followers whose personal style and public persona, values and profile are aligned to Wise's brand and mission;</p>
+<p class="whereas"><strong>WHEREAS</strong>, Wise would like to promote the positive attributes of its international money transmission, multi-currency account, debit card and/or other services to the Influencer's audience and community;</p>
+<p><strong>NOW, THEREFORE</strong>, in consideration of the premises and of the agreements hereinafter set forth, and other good and valuable consideration, the receipt and adequacy of which is hereby acknowledged, the Influencer and Wise each hereby agree as follows:</p>
+
+${n1("1.", `<strong>SERVICES TO BE PERFORMED</strong>`)}
+${n2("1.1", `In consideration of the payment of Fees as defined below, the Influencer agrees to provide certain services to Wise, details of which are set out in this section and <u>Schedule 1</u> to this Agreement (the "<strong>Services</strong>").`)}
+${n2("1.2", `<strong>Approval.</strong> The Influencer shall submit all sponsored placements, materials, and created content under this Agreement to Wise for prior review and Wise's written approval at least fourteen (14) calendar days before publication or going live. Wise reserves the right to request modifications or reject any content that does not align with its brand guidelines, values, or strategic objectives. The Influencer shall not publish or distribute any sponsored content without obtaining Wise's prior written approval.`)}
+${n2("1.3", `<strong>Removal.</strong> Sponsored content which has been published or distributed shall remain on the relevant social media channels or other digital platforms indefinitely and shall continue to be governed by the terms contained herein even upon the expiration or termination of this Agreement. The Influencer shall not remove any sponsored content (including videos, photos, or other placements) from their social media channels or other digital platforms, unless otherwise requested or agreed in writing by Wise. Notwithstanding the completion of the Services or termination of this Agreement, upon Wise's written request, the Influencer shall promptly remove any published video, photo, or other content that includes Wise's name, logo, or intellectual property from any platform without delay or dispute.`)}
+${n2("1.4", `In performing the Services, the Influencer agrees to do the following:`)}
+${n3("1.4.1", `Perform the Services with the highest level of care, skill, and diligence in accordance with best practice in the Influencer's industry, profession, or trade;`)}
+${n3("1.4.2", `Co-operate with Wise in all matters relating to the Services;`)}
+${n3("1.4.3", `Ensure that the Services conform in all respects with the service description set forth in this Agreement and in any instructions provided by Wise, as well as that any content is fit for any purpose expressly or implicitly made known to the Influencer by Wise;`)}
+${n3("1.4.4", `Promptly pass on to Wise any complaints, threats, or adverse comments the Influencer receives about the Services;`)}
+${n3("1.4.5", `Only make statements that reflect the Influencer's honest and truthful opinions and actual experiences. The Influencer may only make factual statements about Wise or Wise's product's characteristics or quality which the Influencer knows for certain are true and can be verified. The Influencer may not make statements about the performance of a product unless the Influencer has support for such claims;`)}
+${n3("1.4.6", `Clearly disclose their connection with Wise, including the fact that the Influencer was given consideration, and/or, if applicable, was given any other benefits or incentives, such as monetary compensation, free products or services, in-kind gifts, or special access privileges provided by a marketer to an Influencer. Disclosures must be near any statements that the Influencer makes about Wise or Wise's products or services. Such disclosure should be clear and prominent enough for the audience to view it when they are accessing the Influencer's content;`)}
+${n3("1.4.7", `Ensure that all content is free of inappropriate language and/or any content that promotes bigotry, racism or discrimination against an individual or group based on race, gender, religion, nationality, disability, sexual orientation or age;`)}
+${n3("1.4.8", `Respect and avoid any unauthorised uses of Wise's and third parties' Intellectual Property (defined below); the Influencer agrees not to infringe upon the Intellectual Property of others when performing the services. If the Influencer is unsure about a work, particularly in instances where a work includes a third-party's trademark/logo, or music, film or television clips, or a celebrity's name, photo or image, the Influencer must seek Wise's approval before using the work;`)}
+${n3("1.4.9", `Comply with all applicable laws, rules, and regulations applicable from time to time in relevant jurisdictions, including but not limited to the UK Code of Non-broadcasting Advertisement and Direct &amp; Promotional Marketing, New Zealand Advertising Standards Code, Australian Association of National Advertisers (AANA) Codes, as well as the terms, conditions, guidelines, and policies of any platform or service that the Influencer uses in connection with the services provided by the Influencer, including but not limited to those listed in <u>Schedule 2</u> below;`)}
+${n3("1.4.10", `Abstain from participating, engaging or publicly discussing in any political debate or other activity which in Wise's reasonable opinion would jeopardise the ability of the Influencer to perform the Services or prejudice the goodwill or reputation of Wise or the Services;`)}
+${n3("1.4.11", `Respond promptly within the requested timeframe to all communications from Wise regarding the sponsored content, including but not limited to questions or requests regarding the content drafts, amendments and ideas;`)}
+${n3("1.4.12", `Remove any sponsored content that contains Wise's name, logo, and Intellectual Property upon Wise's request; and`)}
+${n3("1.4.13", `Not do or omit to do anything which may cause Wise to lose any licence, authority, consent, or permission on which it relies for the purposes of conducting its business.`)}
+${n2("1.5", `For the avoidance of doubt, the Influencer acknowledges that it is not an employee of Wise or any of its subsidiaries, or Affiliates, and Wise has no control over the Influencer whatsoever, save as to the controls Wise has over the Services performed by the Influencer according to the terms of this Agreement. For the purposes of this Agreement, "<strong>Affiliate</strong>" means any entity that directly or indirectly controls, is controlled by, or is under common control with another entity.`)}
+
+${n1("2.", `<strong>PAYMENT OF FEES</strong>`)}
+${n2("2.1", `<strong>Fees.</strong> In consideration for the Services and subject to the terms of this Agreement, Wise agrees to pay fees to the Influencer as set out in <u>Schedule 1</u> of this Agreement ("<strong>Fees</strong>").`)}
+${n2("2.2", `Without limiting any other rights and remedies provided by law or under this Agreement, Wise may (a) withhold and set-off any payment due to the Influencer against any amount owed by the Influencer to Wise, and/or (b) withhold an amount sufficient to indemnify, in whole or in part, Wise against any liens or other third-party claims that have arisen or could arise in connection with the provision of the Services. An amount withheld under this section must be promptly paid by Wise to the Influencer upon the basis for withholding the amount having been fully resolved to the satisfaction of Wise.`)}
+
+${n1("3.", `<strong>REPRESENTATIONS AND WARRANTEES</strong>`)}
+${n2("3.1", `Each Party warrants to the other Party that:`)}
+${n3("3.1.1", `Each Party has the power to execute and deliver this Agreement and to perform its obligations under it and has taken all action necessary to authorize execution and delivery and the performance of its obligations;`)}
+${n3("3.1.2", `This Agreement constitutes legal, valid and binding obligations of that Party in accordance with its terms; and`)}
+${n3("3.1.3", `All and any authorizations, licenses or consents from, and notices or filings with, each regulator or other governmental or other authority that are necessary to enable it to execute, deliver and perform its obligations under this Agreement have been obtained or made (as the case may be) and are in full force and effect and all conditions of each authorization, license, consent, notice or filing have been complied with.`)}
+${n2("3.2", `The Influencer further represents and warrants that:`)}
+${n3("3.2.1", `Any materials, branding, or messaging used or provided by the Influencer in connection with this Agreement will be wholly original (except where it incorporates materials provided by Wise) and will not infringe the copyright or any other rights of any third party;`)}
+${n3("3.2.2", `Any materials, branding, or messaging used or provided by the Influencer in connection with this Agreement will not contain any defamatory content, nor breach any contract, law, or regulation, nor breach any duty of confidentiality, infringe any copyright or data protection rights, nor constitute contempt of court or obscenity; and`)}
+${n3("3.2.3", `The rights granted to Wise by the Influencer under this Agreement are vested in the Influencer absolutely, and the Influencer has not previously assigned, licensed, or otherwise encumbered them (except as permitted under the terms of this Agreement). The Influencer further agrees not to do so in the future in a manner that would conflict with Wise's rights under this Agreement.`)}
+
+${n1("4.", `<strong>INTELLECTUAL PROPERTY</strong>`)}
+${n2("4.1", `For the purposes of this Agreement, "<strong>Intellectual Property</strong>" means (i) rights in, and in relation to, any patents, registered designs, design rights, trademarks, trade and business names (including goodwill associated with any trademarks or trade and business names), copyright and related rights, moral rights, databases, domain names, utility models, and including registrations and applications for, and renewals or extensions of, such rights, and similar or equivalent rights or forms of protection in any part of the world; (ii) rights in the nature of unfair competition rights and to sue for passing off and for past infringement; and (iii) trade secrets, confidentiality and other proprietary rights, including rights to know how and other technical information.`)}
+${n2("4.2", `Wise shall keep and own its existing Intellectual Property as of the date of this Agreement and any and all Intellectual Property rights in any materials or subject matter created by it thereafter which relates to its own existing Intellectual Property. Except as expressly stated in this Agreement, neither the execution, delivery nor performance of this Agreement shall be construed as granting or conferring to the Influencer or any other third party, any interest, right or licence of any kind or nature in or to the Wise's Intellectual Property. Wise will retain full ownership of and title to all equipment, materials, hardware and other items provided by Wise in connection with this Agreement.`)}
+${n2("4.3", `The Influencer retains all its rights, title, and interest in and to any and all products and materials created by the Influencer in the course of providing the Services (together the "Deliverables").${d.usageRights && d.usageRights.startsWith("Yes") ? ` For the avoidance of doubt, the Influencer irrevocably grants to Wise their consent to indefinitely make full use, including to edit, copy, publish and republish the Deliverables, and any extracts from the Deliverables, in any form and media worldwide, including but not limited to Wise's websites, social media, and any other form of paid and organic advertising.` : ""}`)}
+${n2("4.4", `Wise hereby grants to the Influencer, during the Term of this Agreement, a non-exclusive, non-sublicensable, royalty-free, non-assignable licence to use Wise's corporate name and marks in the forms and formats approved by Wise to perform the Influencer's obligations under this Agreement. The above mentioned licence shall be automatically terminated upon the termination of this Agreement. It is expressly agreed that the Influencer is not acquiring any right, title or interest in the name or any marks or marketing designs of Wise, all of which shall be the property of Wise. The Influencer shall not make use of marks or marketing designs of Wise without Wise's prior written consent, except as specifically authorised in this Section. Any recognition or use of Wise's name or logo must be approved in written form by Wise prior to such recognition or use.`)}
+${n2("4.5", `The Influencer hereby grants to Wise, during the Term of this Agreement, a non-exclusive, non-sublicensable, royalty-free, non-assignable licence to use the Influencer's name and marks in the forms and formats approved by the Influencer to perform Wise's obligations under this Agreement. It is expressly agreed that Wise is not acquiring any right, title or interest in the name or any marks or marketing designs of the Influencer, all of which shall be the property of the Influencer. Wise shall make no use of marks or marketing designs of the Influencer without the Influencer's prior written consent, except as specifically authorised in this Section.`)}
+
+${n1("5.", `<strong>CONFIDENTIALITY</strong>`)}
+${n2("5.1", `<strong>Definition.</strong> For purposes of this Agreement, "<strong>Confidential Information</strong>" shall mean any information marked confidential or that would be regarded as confidential by a reasonable business person that is provided by or on behalf of a Party (or its Affiliates) to another Party or its agents in connection with this Agreement (whether orally, in writing or in any other form), including but not limited to any information concerning the business or properties of a Party or its Affiliates, including information that is obtained by the other Party in connection with this Agreement, the terms and conditions of this Agreement, any proposed or agreed upon terms and conditions of any amendments, renewals or extensions of this Agreement or other agreement executed by and between the Parties or their Affiliates, sales volumes, test results, and results of marketing, reports generated by a Party or its Affiliates, trade secrets, business and financial information, source codes, business methods, procedures, know-how and other information (including Intellectual Property) of every kind that relates to the business of a Party or its Affiliates.`)}
+${n2("5.2", `<strong>Disclosing Confidential Information.</strong> A Party receiving Confidential Information (the "<strong>Receiving Party</strong>") of the other Party (the "<strong>Disclosing Party</strong>") shall during the Term (i) keep the Disclosing Party's Confidential Information secure and strictly confidential; and (ii) protect and safeguard the Disclosing Party's Confidential Information. Except as specifically set forth in this Agreement, the Receiving Party shall not use or disclose Confidential Information of the Disclosing Party except (i) to perform its obligations or enforce its rights with respect to this Agreement; (ii) as expressly permitted by this Agreement; or (iii) with the prior written consent of the Disclosing Party.`)}
+${n2("5.3", `During the Term, the Parties shall, and shall use all commercially reasonable efforts to cause their respective Affiliates, directors, officers, employees, representatives and other agents (including any third-party vendors) to hold in confidence, not utilise for any purpose not expressly contemplated hereby, and not disclose to any person that is not a Party to this Agreement, any Confidential Information obtained (whether before or after the Effective Date) from a Party to this Agreement or such Party's Affiliates, directors, officers, employees, Representatives and other agents. Parties are at all times liable for their representatives, Affiliates, directors, officers, employees, and other agents' breaches of the confidentiality obligations set out in this Section.`)}
+${n2("5.4", `During the Term, a Party may disclose Confidential Information to the extent such Confidential Information is (i) required to be disclosed by applicable law, by any governmental or other regulatory authority or by a court or other authority of competent jurisdiction; or (ii) requested in connection with any regulatory report, audit, inquiry or other request for information from a regulatory authority, provided that, to the extent it is legally permitted to do so, it gives the other Party advance notice of such disclosure to afford the Disclosing Party the opportunity to seek, at the Disclosing Party's sole cost and expense, a protective order or other remedy.`)}
+${n2("5.5", `Both Parties acknowledge that the limitations and restrictions in this Section are necessary and reasonable to protect the Confidential Information of the Parties, and expressly agree that monetary damages may not be a sufficient remedy for a breach of this Section, and therefore each Party will be entitled to seek temporary and permanent injunctive relief against any threatened violation of this Section.`)}
+${n2("5.6", `Notwithstanding the expiration or termination of this Agreement, each Party shall continue to comply with its respective obligations under applicable law in relation to any Customer Information that has been shared by the Disclosing Party to the Receiving Party.`)}
+${n2("5.7", `Except as expressly stated in this Agreement, no Party makes any express or implied warranty or representation concerning its Confidential Information.`)}
+${n2("5.8", `<strong>Exclusion.</strong> Notwithstanding the foregoing, Confidential Information shall not include any information: (i) obtained from information rightfully in the possession of the Receiving Party that is not otherwise subject to a binding agreement as to confidentiality; (ii) that is or becomes generally available in the public domain other than as a result of an unauthorised disclosure or other act or omission by any other Party; (iii) that is lawfully received on a non-confidential basis from a third party authorised to disclose such information without restriction and without breach of this Agreement; or (iv) that is independently developed by the Receiving Party without the use of any proprietary, non-public information provided by the other Party under this Agreement.`)}
+
+${n1("6.", `<strong>LIMITATION OF LIABILITY AND INDEMNITY</strong>`)}
+${n2("6.1", `To the maximum extent permitted by law, and notwithstanding any other provision in this Agreement, Wise shall not be liable to the Influencer whether in contract, tort (including negligence), breach of statutory duty, equity, misrepresentation (whether innocent or negligent), restitution or otherwise for any loss of business, all loss of profit, loss of use of money, loss of revenue, loss of contracts, any increase in costs and expenses, wasted expenditure, dilution of goodwill, loss or corruption of data and all indirect, incidental, consequential, special, punitive or exemplary damages, however arising under this Agreement, even if the Influencer has knowledge of the possibility of such damages arising from or related to this Agreement.`)}
+${n2("6.2", `The Influencer will indemnify and hold Wise, and each of its parents, subsidiaries, Affiliates, officers, agents, partners, and employees ("<strong>Wise Indemnitees</strong>") harmless from any direct claims or demands, losses, liabilities, damages, costs, and expenses (including reasonable attorneys' fees), arising out of, or in connection with:`)}
+${n3("6.2.1", `the Influencer's breach of any terms and conditions of this Agreement, including any warranties, representations and undertakings;`)}
+${n3("6.2.2", `the Influencer's infringement or alleged infringement of any third-party's Intellectual Property Rights;`)}
+${n3("6.2.3", `the Influencer's fraud, negligence or wilful misconduct in the performance of the Services under this Agreement; and`)}
+${n3("6.2.4", `any claim, demand, fine, penalty, action, investigation or proceeding by any third party (including but not limited to regulatory authorities or potential or actual customers of Wise) against Wise which is caused by an act or omission of the Influencer in performing the Services under this Agreement.`)}
+${n2("6.3", `This provision will survive the termination of this Agreement.`)}
+${n2("6.4", `The rights of Wise under this Agreement are in addition to, and not exclusive of, any rights or remedies provided by common law.`)}
+${n2("6.5", `To the maximum extent permitted by applicable law, Wise's total aggregate liability, whether in contract, tort (including negligence or breach of statutory duty), misrepresentation (whether innocent or negligent), restitution or otherwise, arising in connection with the performance or contemplated performance of this Agreement shall be limited to the amount paid by Wise to the Influencer during the twelve (12) months preceding the date on which the claim arose.`)}
+
+${n1("7.", `<strong>TERM AND TERMINATION</strong>`)}
+<p style="padding-left:28px;margin-bottom:8px">This Agreement shall commence on the Effective Date and shall terminate upon the completion of all of the Services set out in <u>Schedule 1</u> (the "<strong>Term</strong>"), unless this Agreement is terminated earlier in accordance with the terms and conditions set out herein.</p>
+${n2("7.1", `Without affecting any other right or remedy available to it, Wise may terminate this Agreement with immediate effect by giving written notice to the Influencer if:`)}
+${n3("7.1.1", `the Influencer does not perform the Services as described in this Agreement, or breaches any of the provisions of this Agreement;`)}
+${n3("7.1.2", `If the Influencer is informed of a material breach of the Wise Customer Agreement or the Wise Referral Program Supplement and does not assist Wise in remedying the breach,`)}
+${n3("7.1.3", `Wise is required to do so under any applicable law or by any relevant regulatory authority or public body;`)}
+${n3("7.1.4", `any action by the Influencer, whether in relation to the Services and this Agreement or otherwise, in the reasonable opinion of Wise has caused or may cause harm to Wise's reputation or public image; or`)}
+${n3("7.1.5", `Wise or the Influencer suspends, or threatens to suspend, or ceases or threatens to cease to carry on all or a substantial part of its business.`)}
+${n2("7.2", `Termination of the Agreement shall not affect any of the Parties' rights and remedies that have accrued as at termination, including the right to claim damages in respect of any breach of this Agreement which existed at or before the date of termination.`)}
+${n2("7.3", `<strong>Consequences of termination.</strong> On termination of this Agreement for any reason:`)}
+${n3("7.3.1", `each Party shall destroy or return to the other Party (as directed by the other Party) any materials, documentation and other items (and all copies of them) belonging to another Party and all documents and materials (and any copies) containing, reflecting, incorporating or based on the other Party's Confidential Information, unless it is required to maintain such information in accordance with applicable law;`)}
+${n3("7.3.2", `any rights, remedies, obligations or liabilities of the Party that have accrued up to the date of termination, including the right to claim damages in respect of any breach of this Agreement which existed at or before the date of termination shall not be affected or prejudiced;`)}
+${n3("7.3.3", `any provision of this Agreement that expressly or by implication is intended to come into or continue in force on or after termination or expiry of this Agreement shall remain in full force and effect, including but not limited to provisions relating to confidentiality, intellectual property, content removal rights, and limitation of liability and indemnification;`)}
+${n3("7.3.4", `in no event shall either Party make any public statement or communication regarding the termination of this Agreement without the express prior written approval of the other Party.`)}
+
+${n1("8.", `<strong>DATA PROTECTION</strong>`)}
+${n2("8.1", `The Influencer and Wise will comply with their respective obligations under the applicable law, including the privacy laws, and any applicable industry codes relating to the protection of Personal Data.`)}
+${n2("8.2", `The Influencer and Wise agree that for the purpose of this Agreement the "<strong>Personal Data</strong>" means any information relating to an identified or identifiable natural person which is processed pursuant to the Agreement. An identifiable natural person is one who can be identified, directly or indirectly, in particular by reference to an identifier such as a name, an identification number, location data, an online identifier or to one or more factors specific to the physical, physiological, genetic, mental, economic, cultural or social identity of that natural person.`)}
+${n2("8.3", `Both Parties agree that during and after the performance of the Services, Wise will not share any third party's Personal Data with the Influencer. Wise will remain as the data controller for its own users' Personal Data.`)}
+${n2("8.4", `If at any time during the performance of the Services there is a requirement to share Personal Data of third parties between the Influencer and Wise, both Parties must enter into a Data Processing Agreement in compliance with applicable data protection laws.`)}
+
+${n1("9.", `<strong>GOVERNING LAW AND JURISDICTION</strong>`)}
+${n2("9.1", `This Agreement, and any dispute or claim arising out of or in connection with it or its subject matter or formation (including non-contractual disputes or claims), shall be governed by, and construed in accordance with the <strong>laws of England and Wales</strong>.`)}
+${n2("9.2", `The Parties irrevocably agree that the <strong>courts of England and Wales</strong> have exclusive jurisdiction to settle any dispute or claim that arises out of or in connection with this Agreement or its subject matter or formation (including non-contractual disputes or claims), save that either Party may bring proceedings for injunctive relief in any alternative jurisdiction in the case of breach or anticipated breach by the other Party of its obligations relating to confidentiality and intellectual property rights as set out in this Agreement.`)}
+
+${n1("10.", `<strong>GENERAL</strong>`)}
+${n2("10.1", `<strong>Subcontracting.</strong> The Influencer may not subcontract any or all of its rights or obligations under this Agreement without the prior written consent of Wise. If Wise consents to any subcontracting by the Influencer, the Influencer shall remain responsible for all acts and omissions of its subcontractors as if they were its own.`)}
+${n2("10.2", `<strong>Assignment.</strong> The Influencer shall not assign this Agreement or any right, interest, or benefit under this Agreement without the prior written consent of Wise.`)}
+${n2("10.3", `<strong>Entire agreement.</strong> This Agreement sets forth the entire agreement and supersedes any and all prior agreements, promises, assurances, warranties, representations, and understandings of and between the Parties with respect to the transactions set forth herein. Each party acknowledges that in entering into this Agreement it does not rely on any statement, representation, assurance, or warranty (whether made innocently or negligently) that is not set forth in this Agreement. <strong>For the avoidance of doubt, the Wise Customer Agreement and Wise Referral Program Supplement to the Customer Agreement (as available on Wise website here <a href="https://wise.com/en/legal/terms-and-conditions">https://wise.com/en/legal/terms-and-conditions</a>, unless otherwise agreed and signed by the Parties) have been accepted by the Influencer before entering into this Agreement and these agreements will remain in full force and effect notwithstanding the execution of this Agreement. If Wise believes there has been a breach of the Wise Customer Agreement or the Wise Referral Program Supplement, Wise will notify the Influencer promptly, and the Influencer will take the necessary steps to remedy the breach.</strong>`)}
+${n2("10.4", `<strong>Amendment.</strong> No change or modification of this Agreement will be valid unless it is in writing and signed by each Party to this Agreement.`)}
+${n2("10.5", `<strong>Execution.</strong> This Agreement may be executed in counterparts, each of which shall be deemed an original document, and all of which, together with this writing, shall be deemed one instrument.`)}
+${n2("10.6", `<strong>Severance.</strong> If any provision or part-provision of this Agreement is or becomes invalid, illegal, or unenforceable, it shall be deemed modified to the minimum extent necessary to make it valid, legal, and enforceable. If such modification is not possible, the relevant provision or part-provision shall be deemed deleted. Any modification to or deletion of a provision or part-provision under this clause shall not affect the validity and enforceability of the rest of this Agreement.`)}
+${n2("10.7", `<strong>Waiver.</strong> A waiver of any right or remedy is only effective if given in writing and shall not be deemed a waiver of any subsequent breach or default. A delay or failure to exercise, or the single or partial exercise of, any right or remedy shall not: (a) waive that or any other right or remedy; or (b) prevent or restrict the further exercise of that or any other right or remedy.`)}
+${n2("10.8", `<strong>Remedies.</strong> The remedies provided to the Parties under this Agreement are cumulative and not exclusive to each other, and any such remedy will not be deemed or construed to affect any right which any of the Parties is entitled to seek at law, in equity, or by statute. The failure of a Party to insist upon strict performance of any provision of this Agreement or to exercise any right arising out of this Agreement shall neither impair that provision or right nor constitute a waiver of that provision or right, in whole or in part, in that instance or in any other instance. Any waiver by a Party of a particular provision or right shall be in writing, shall be as to a particular matter, and, if applicable, for a particular period of time and shall be signed by such Party.`)}
+${n2("10.9", `<strong>Notices.</strong> Any notice or other communication given to a Party under or in connection with this Agreement shall be in writing to the addresses below:`)}
+
+<div style="padding-left:52px;margin-bottom:10px">
+  <p><strong>If to Wise:</strong><br/>Wise Payments Limited<br/>Worship Square, 65 Clifton St, London, EC2A 4JE, United Kingdom.<br/>Attn: Partnerships Team<br/>Copy via email: <a href="mailto:partnerwise@wise.com">partnerwise@wise.com</a></p>
+  <p><strong>If to the Influencer:</strong><br/>Please refer to the Contact Details of the Influencer in <u>Schedule 1</u>.</p>
+  <p>All notices have to be addressed to that Party at its registered office or such other address as that Party may have specified to the other Party in writing in accordance with this clause, and shall be delivered personally, or sent by pre-paid first class post or other next working day delivery service, commercial courier, or email. The provisions of this clause shall not apply to the service of any proceedings or other documents in any legal action.</p>
+</div>
+${n2("10.10", `<strong>Third party rights.</strong> No one other than Wise's partners shall have any right to enforce any of its terms.`)}
+${n2("10.11", `<strong>No partnership or agency.</strong> Nothing in this Agreement is intended to, or shall be deemed to, establish any partnership or joint venture between the Parties, constitute either Party the agent of the other Party, or authorise either Party to make or enter into any commitments for or on behalf of the other Party.`)}
+
+<p style="margin-top:16px"><strong>IN WITNESS WHEREOF</strong>, this Agreement is executed by the Parties, or the Parties' respective authorised officers or representatives, and shall be effective as of the Effective Date.</p>
+
+<table style="margin-top:12px">
+  <colgroup><col style="width:50%"/><col style="width:50%"/></colgroup>
+  <thead>
+    <tr><th><strong>Wise Payments Limited</strong></th><th><strong>Influencer</strong></th></tr>
+    <tr>
+      <th style="font-weight:400;padding:20px 8px">
+        Signature: <div class="sline"></div><br/>
+        Name: ${esc(d.wiseName)}<br/>
+        Job Title: ${esc(d.wiseTitle)}<br/>
+        Date: ${esc(d.signDate)}
+      </th>
+      <th style="font-weight:400;padding:20px 8px">
+        Signature: <div class="sline"></div><br/>
+        Name: ${esc(d.influencerName)}<br/>
+        Job Title: Influencer<br/>
+        Date: ${esc(d.signDate)}
+      </th>
+    </tr>
+  </thead>
+</table>
+
+<p class="sched-title">Schedule 1</p>
+<p class="sched-title">Details of the Services to be provided by Influencer</p>
+
+<table>
+  <thead>
+    <tr><th style="width:18%"><strong>ITEM</strong></th><th><strong>DESCRIPTION</strong></th></tr>
+    <tr>
+      <th style="font-weight:400">[Services and Deliverables]</th>
+      <th style="font-weight:400">
+        <ul>
+          <li>Influencer to create and publish <strong>${esc(autoDeliverableSummary)}</strong> on influencer's primary <strong>${esc(channelLabel)}</strong> channel${channels?":<br/>"+channels:""}</li>
+          <li>The content type agreed is <strong>${ctSummary}</strong> which will showcase the influencer's organic usage of the product throughout the video</li>
+        </ul>
+        ${hasDedicated ? `<p><strong>Dedicated sponsored content &gt; YouTube</strong></p>
+        <ul>
+          <li>Video must be 7+ minutes centred around Wise and finances as a traveller, expat, nomad or other strong use case</li>
+          <li>Must include strong intro and outro mentioning Wise, who we are, and the main benefits</li>
+          <li>The video must include a verbal and visual Wise offer (e.g., "Sign up using the link in the description to get your first transfer fee-free up to £500 the next time you send money for X") reinforced with a pinned comment and a link in the first three lines of the description, and must feature a Wise introduction and outro with a clear CTA directing viewers to the referral link.</li>
+          <li>Influencer must provide a screenshot of the YouTube Studio analytics for the sponsored video 30 days after upload, including the 'Audience Retention' graph, total views, average watch time, engagement metrics (likes, comments, shares), and demographic information of the viewers, including age range, gender, and top locations, to provide a complete view of the video's performance.</li>
+          <li>Optional: Influencer is encouraged to include their Wise referral link and incentive (first transfer fee-free up to £500) in all YouTube videos, or in relevant videos, to help drive conversions. We may review conversion performance when considering deal renewals.</li>
+        </ul>` : ""}
+        ${hasInteractive ? `<p><strong>Interactive Integrations &gt; YouTube</strong></p>
+        <ul>
+          <li>Interactive integration means the video must include multiple authentic Wise mentions within a video with a relevant topic/title (primary use cases: Travellers, Nomad, Expat, Finance)</li>
+          <li>Wise must be mentioned upfront in the voice over in the first 60 seconds</li>
+          <li>The video must include 3-5 minutes minimum of Wise mentions throughout (depending on channel and whole video length)</li>
+          <li>70% of Wise mentions must appear within the channel average watch time</li>
+          <li>The video must include a Wise intro and outro with clear CTA directing viewers to the referral link in the video description</li>
+          <li>Wise must be weaved in throughout the content story with strong mention/showcase of the product/messaging as well as product placements (card transactions or in app shots) given in the brief</li>
+          <li>Influencer must make clear that this content is sponsored by Wise</li>
+          <li>The video must include a verbal and visual Wise offer (e.g., "Sign up using the link in the description to get your first transfer fee-free up to £500 the next time you send money for X") reinforced with a pinned comment and a link in the first three lines of the description, and must feature a Wise introduction and outro with a clear CTA directing viewers to the referral link.</li>
+          <li>Influencer must provide a screenshot of the YouTube Studio 'Audience Retention' graph for the sponsored video 30 days after upload, specifically highlighting the performance of the Wise integration timestamps. Influencers must also include demographic information of the viewers, including age range, gender, and top locations, to provide a complete view of the integration's audience.</li>
+          <li>Optional: Influencer is encouraged to include their Wise referral link and incentive (first transfer fee-free up to £500) in all YouTube videos, or in relevant videos, to help drive conversions. We may review conversion performance when considering deal renewals.</li>
+        </ul>` : ""}
+        ${hasAdSpot ? `<p><strong>Ad spot Integrations &gt; YouTube</strong></p>
+        <ul>
+          <li>A minimum 90s slot speaking directly about Wise</li>
+          <li>First mention of Wise needs to sit within the first 60s of the video e.g this video is sponsored by Wise or the ad slot itself</li>
+          <li>The ad slot must sit within the channel average watch time</li>
+          <li>The video must include a Wise intro and outro with clear CTA directing viewers to the referral link and incentive in the video description</li>
+          <li>The link can be cross promoted on other channels if available and relevant (as agreed)</li>
+          <li>The video must include a verbal and visual Wise offer (e.g., "Sign up using the link in the description to get your first transfer fee-free up to £500 the next time you send money for X") reinforced with a pinned comment and a link in the first three lines of the description, and must feature a Wise introduction and outro with a clear CTA directing viewers to the referral link.</li>
+          <li>Influencer must provide a screenshot of the YouTube Studio 'Audience Retention' graph for the sponsored video 30 days after upload, specifically highlighting the performance of the Wise integration timestamps. Influencers must also include demographic information of the viewers, including age range, gender, and top locations, to provide a complete view of the integration's audience.</li>
+          <li>Optional: Influencer is encouraged to include their Wise referral link and incentive (first transfer fee-free up to £500) in all YouTube videos, or in relevant videos, to help drive conversions. We may review conversion performance when considering deal renewals.</li>
+        </ul>` : ""}
+        ${hasShortForm ? `<p><strong>Dedicated short form reels &gt; ${shortFormPlatforms}</strong></p>
+        <ul>
+          <li>30-60s reel talking all about Wise</li>
+          <li>Wise must be mentioned upfront in the VO &amp; the product shown in the first 10 seconds</li>
+          <li>There must be a strong Wise CTA at the end directing to the referral link and incentive in bio e.g. "sign up to Wise using the link in my bio and get your first transfer fee-free"</li>
+          <li>Influencer must make clear that this content is sponsored by Wise including #AD or the paid partnership toggle on ${shortFormToggle}</li>
+          ${shortFormBioNote ? `<li>${shortFormBioNote}</li>` : ""}
+          ${shortFormTag ? `<li>${shortFormTag}</li>` : ""}
+          <li>The link and video can be cross promoted on other channels if available and relevant (as agreed)</li>
+          <li>Influencer must provide a screenshot of the native platform analytics for the sponsored Reel${hasTikTok ? " or TikTok" : ""} 30 days after posting, including total views, average watch time, completion rate, audience retention graph, engagement metrics, and demographic information of the viewers.</li>
+        </ul>` : ""}
+        ${hasIntegratedReel ? `<p><strong>Integrated Short-Form Reels &gt; ${shortFormPlatforms}</strong></p>
+        <ul>
+          <li>20–45s Reel where Wise is naturally integrated into your existing content style (e.g. travel routine, day-in-the-life, tips, or storytelling)</li>
+          <li>Wise should be mentioned organically within the content (not necessarily in the first 10 seconds), with a natural product tie-in</li>
+          <li>Focus on real-life usage moments (e.g. spending abroad, managing money while traveling, moving money internationally) rather than a full product explanation</li>
+          <li>A CTA is required, but it can be included in the caption or delivered verbally (e.g. "link in bio to check it out")</li>
+          <li>No mention of or comparison to other financial providers or competitor brands</li>
+          <li>Influencer must make clear that this content is sponsored by Wise including #AD or the paid partnership toggle on ${shortFormToggle}</li>
+          ${shortFormBioNote ? `<li>${shortFormBioNote}</li>` : ""}
+          ${shortFormTag ? `<li>${shortFormTag}</li>` : ""}
+          <li>The link and video can be cross promoted on other channels if available and relevant (as agreed)</li>
+          <li>Influencer must provide a screenshot of the native platform analytics for the sponsored Reel${hasTikTok ? " or TikTok" : ""} 30 days after posting, including total views, average watch time, completion rate, audience retention graph, engagement metrics, and demographic information of the viewers.</li>
+        </ul>` : ""}
+        ${hasStorySet ? `<p><strong>Dedicated Story Sets &gt; Instagram</strong></p>
+        <ul>
+          <li>3–5 consecutive Story slides talking all about Wise</li>
+          <li>Wise must be mentioned in the first Story frame via on-screen text and/or verbal mention, and the product must be clearly shown in the first frame</li>
+          <li>There must be a strong Wise CTA in the final Story frame directing to the referral link and incentive, e.g. "Sign up to Wise using the link here and get your first transfer fee-free up to £500"</li>
+          <li>Influencer must clearly disclose that the content is sponsored by Wise, including #AD and/or using Instagram's paid partnership toggle</li>
+          <li>The link must be included via Link Sticker on each frame where Wise is discussed and remain active for the full 24-hour Story duration</li>
+          <li>@wiseaccount or other relevant local Wise account must be tagged on at least one Story frame</li>
+          <li>The Story set may be cross-promoted on other channels if available and relevant (as agreed)</li>
+          <li>Influencer must provide screenshots of the native Instagram Story analytics for all frames containing the Wise integration 7 days after the final Story frame is posted, including impressions, reach, forward taps, back taps, exits, link clicks or sticker taps, and demographic information of the viewers.</li>
+        </ul>` : ""}
+      </th>
+    </tr>
+    <tr>
+      <th style="font-weight:400">[Referral Link]</th>
+      <th style="font-weight:400">
+        ${(chTypes.includes("YouTube") && d.ytChannel)?`<p><strong>For YouTube</strong></p><ul><li>Influencer will direct viewers to click on the unique tracking link with the offer shared in the video description before the "SHOW MORE" button and pinned to the comments section on YouTube</li><li>The link can be cross promoted on other channels if available and relevant (as agreed)</li></ul>`:""}
+        ${((chTypes.includes("Instagram") && d.igHandle)||(chTypes.includes("TikTok") && d.tiktokHandle))?`<p><strong>For ${referralPlatformLabel}</strong></p><ul><li>Influencer will direct viewers to click on the unique tracking link shared in the caption or link in bio</li><li>The link can be cross promoted on other channels if available and relevant (as agreed)</li></ul>`:""}
+      </th>
+    </tr>
+    <tr>
+      <th style="font-weight:400">[Timeline]</th>
+      <th style="font-weight:400"><ul><li>Content must be posted by <strong>${esc(d.deadline)}</strong> OR as agreed in writing by both parties</li></ul></th>
+    </tr>
+    ${(d.exclusivityType && d.exclusivityType === "Non-exclusive") ? "" : (() => {
+      const mo = parseInt(d.exclusivityMonths || "3");
+      const moLabel = mo === 0 ? "" : (mo === 1 ? "one (1) month" : mo === 2 ? "two (2) months" : mo === 3 ? "three (3) months" : mo === 4 ? "four (4) months" : mo === 5 ? "five (5) months" : "six (6) months");
+      const postTerm = mo > 0 ? ` and for ${moLabel} following the expiry or termination of this Agreement (date the final Deliverable is published)` : "";
+      return `<tr>
+        <th style="font-weight:400">[Exclusivity]</th>
+        <th style="font-weight:400">
+          <p>During the term of this Agreement${postTerm}, the Influencer shall not, without Wise's prior written consent, provide paid endorsement, sponsorship or influencer services for any business that offers products or services that compete with Wise (the "<strong>Competing Services</strong>"), including:</p>
+          <p style="margin:6px 0 4px;padding-left:16px">(i) multi-currency accounts or accounts marketed as a current account alternative;</p>
+          <p style="margin:0 0 4px;padding-left:16px">(ii) international money transfers/remittances;</p>
+          <p style="margin:0 0 4px;padding-left:16px">(iii) foreign exchange / currency conversion services for consumers; and/or</p>
+          <p style="margin:0 0 8px;padding-left:16px">(iv) travel money cards or debit cards primarily marketed for spending abroad.</p>
+          <p>For the avoidance of doubt, this restriction applies to paid promotions (including integrations, dedicated videos/posts, discount codes, affiliate campaigns and paid partnerships) and does not restrict unpaid, independent editorial content.</p>
+          ${d.competitors ? `<p style="margin-top:6px">Including but not limited to <strong>${esc(d.competitors)}</strong>.</p>` : ""}
+        </th>
+      </tr>`;
+    })()}
+    <tr>
+      <th style="font-weight:400">[Compliance]</th>
+      <th style="font-weight:400">
+        <p>To ensure that ads are compliant, please disclose the paid partnership. This can be done by following the below steps:</p>
+        ${complianceParas}
+      </th>
+    </tr>
+    <tr>
+      <th style="font-weight:400">[Payment of Fees]</th>
+      <th style="font-weight:400">
+        <p><strong>Fixed Fees</strong></p>
+        <ul><li>Upon Wise's determination in its sole discretion that the Influencer has completed the performance of the Services as described in this <u>Schedule 1</u>, Wise will pay the Influencer a fixed fee of <strong>${fee}</strong>.</li></ul>
+        ${hasRef?`
+        <p><strong>Referral Fees</strong></p>
+        <ul>
+          <li>In addition to any fixed fees under this Agreement, the Influencer may be rewarded in line with the <a href="https://wise.com/partner/terms/">Wise Partnership Program</a> in exchange for promoting Wise using their referral link.</li>
+          <li>The Influencer will be enrolled in the "<strong>${esc(d.referralProgram)}</strong>" referral program, meaning that for every qualified referral made, the Influencer receives <strong>${esc(d.referralFee)}</strong>, subject to the terms and conditions of the applicable referral program.</li>
+          <li>Every qualified referral that the Influencer refers to Wise via their referral link will be eligible for either a free transfer up to £500, a free card, or such other sign up referral rewards depending on the terms and conditions of the applicable currency program.</li>
+        </ul>
+        <p><strong><u>Terms and conditions of the "${esc(d.referralProgram)}" referral program:</u></strong></p>
+        <ul>
+          <li>Wise will pay an ongoing referral fee of ${esc(d.referralFee)} for each referral generated by the Influencer that achieves the Qualifying Transaction amount of <strong>${esc(d.qualifyingTxAmount)}</strong>.</li>
+          <li>The Influencer must use the referral link to track and report all conversions generated through their referral efforts and comply with the terms of the Wise Referral Program Supplement in order to be eligible for the referral fee.</li>
+          <li>"Qualifying Transaction" means a transaction that matches one of the following criteria:
+            <ul>
+              <li>The referral has made a cross-currency transfer of at least ${esc(d.qualifyingTxAmount)} or equivalent in another currency through their Wise Account; or</li>
+              <li>The referral spent at least ${esc(d.qualifyingTxAmount)} or an equivalent amount in another currency using their Wise Card.</li>
+              <li>The total qualifying amount can be reached over multiple transactions.</li>
+              <li>Same currency transfers, ATM withdrawals, gambling transactions, transactions related to cryptocurrencies and crypto platforms, as well as any payments that do not comply with <a href="https://wise.com/en/legal/terms-and-conditions">Wise Terms &amp; Conditions</a> (including Wise Acceptable Use Policy) do not count as Qualifying Transaction and do not contribute towards the Qualifying Transaction amount.</li>
+            </ul>
+          </li>
+          <li>Wise reserves the right to modify or terminate the Influencer's participation in the referral program at its sole discretion, with reasonable notice provided to the Influencer.</li>
+        </ul>`:""}
+        <p><strong>Payment Method</strong></p>
+        <ul>
+          <li>The Influencer acknowledges that the payment of Fees may be made directly by Wise, via Wise's subsidiaries, through a third-party vendor, or any combination of these methods, as determined by Wise in its sole discretion.</li>
+          <li>If required by Wise, the Influencer agrees to take all necessary steps to onboard with such third-party vendor, including but not limited to completing any registration processes, providing required information, and complying with all terms and conditions set forth by the third-party vendor. Failure to comply with these steps may result in delays or non-payment of Fees.</li>
+          ${hasPE?`<li>The Influencer acknowledges and agrees that Wise may, at its sole discretion, direct its subsidiary, <strong>${esc(peName)}</strong> (located at ${esc(peAddr)}), to make any payments due under this Agreement on its behalf. Payments received by the Influencer from <strong>${esc(peName)}</strong> in accordance with the terms herein shall satisfy Wise's payment obligations under this Agreement. However Wise remains fully responsible for ensuring the timely and complete payment of all amounts owed under this Agreement.</li>`:""}
+        </ul>
+      </th>
+    </tr>
+    <tr>
+      <th style="font-weight:400">[Contact Details]</th>
+      <th style="font-weight:400">
+        <p><strong>To Influencer:</strong></p>
+        <p>${esc(d.influencerName)}<br/>${esc(d.influencerAddress)}<br/>${esc(d.influencerEmail)}</p>
+      </th>
+    </tr>
+  </thead>
+</table>
+
+<p class="sched-title">Schedule 2</p>
+<p style="font-weight:700;margin-bottom:10px">Social Media and Marketing Guidelines</p>
+
+${n1("1.", `The Influencer must comply with the rules, terms and conditions, guidelines, and policies of any social media platform that Influencer uses, including but not limited to:`)}
+${n2("a.", `YouTube: <a href="https://www.youtube.com/intl/en_us/howyoutubeworks/policies/community-guidelines/">https://www.youtube.com/intl/en_us/howyoutubeworks/policies/community-guidelines/</a>`)}
+${n2("b.", `Facebook: <a href="https://www.facebook.com/policies">https://www.facebook.com/policies</a>`)}
+${n2("c.", `Spotify: <a href="https://www.spotify.com/us/legal/end-user-agreement/">https://www.spotify.com/us/legal/end-user-agreement/</a>`)}
+${n2("d.", `Instagram: <a href="https://www.facebook.com/help/instagram/477434105621119/">https://www.facebook.com/help/instagram/477434105621119/</a>`)}
+${n1("2.", `The Influencer acknowledges that the platforms and guidelines outlined above may change from time to time and the Influencer undertakes to keep itself updated with respect to the relevant rules and guidelines of the relevant platform.`)}
+${n1("3.", `The Influencer should be solely responsible for any breach of the applicable rules, terms and conditions, guidelines, and policies of any social media platform that Influencer uses when providing the Services.`)}
+${n1("4.", `The Influencer must also follow any guidelines and instructions provided by Wise, including all marketing guidelines sent to the Influencer via email or published by Wise.`)}
+`;
+}
+
+renderSB();
+renderMain();
+</script>
+</body>
+</html>
